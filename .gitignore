@@ -8,8 +8,6 @@ venv/
 outputs/*.mp4
 outputs/*.avi
 
-# Input videos (user-provided, too large for git)
-videos/*.mp4
 
 # Python
 __pycache__/

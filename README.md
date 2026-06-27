@@ -1,20 +1,20 @@
 # 🎯 Real-Time Object Detection, Tracking & UDP Streaming
 
-> Production-quality computer vision pipeline with **YOLOv8 Nano** detection, **ByteTrack** multi-object tracking, and **UDP video streaming** — built with clean modular architecture in Python.
+> Computer vision pipeline with **YOLOv8 Nano** detection, **ByteTrack** multi-object tracking, and **UDP video streaming** — built with clean modular architecture in Python.
 
 ---
 
 ## ✨ Features
 
-| Capability | Details |
-|---|---|
-| **Object Detection** | YOLOv8 Nano — 80 COCO classes, auto GPU/CPU selection |
-| **Multi-Object Tracking** | ByteTrack — persistent IDs, occlusion handling (30-frame buffer), automatic track init/deletion |
-| **Visualization** | Color-coded bounding boxes, class labels, confidence scores, track IDs, fading trajectory trails, FPS & object count HUD |
-| **UDP Streaming** | JPEG-encoded frames streamed via custom packet protocol with application-level fragmentation |
-| **Input** | Webcam (live) or video file |
-| **Output** | Annotated video saved to `outputs/` + real-time UDP stream |
-| **Configuration** | Single `config.yaml` for all parameters — zero code changes needed |
+| Capability                      | Details                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Object Detection**      | YOLOv8 Nano — 80 COCO classes, auto GPU/CPU selection                                                                   |
+| **Multi-Object Tracking** | ByteTrack — persistent IDs, occlusion handling (30-frame buffer), automatic track init/deletion                         |
+| **Visualization**         | Color-coded bounding boxes, class labels, confidence scores, track IDs, fading trajectory trails, FPS & object count HUD |
+| **UDP Streaming**         | JPEG-encoded frames streamed via custom packet protocol with application-level fragmentation                             |
+| **Input**                 | Webcam (live) or video file                                                                                              |
+| **Output**                | Annotated video saved to`outputs/` + real-time UDP stream                                                              |
+| **Configuration**         | Single`config.yaml` for all parameters — zero code changes needed                                                     |
 
 ---
 
@@ -65,8 +65,8 @@ vyorius/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/vyorius.git
-cd vyorius
+git clone https://github.com/Akash-8004/object-tracking-streaming-pipeline.git
+cd object-tracking-streaming-pipeline
 
 # 2. Create virtual environment
 python -m venv venv
@@ -96,14 +96,14 @@ python main.py
 ### With a Video File
 
 ```bash
-python main.py --source videos/input.mp4
+python main.py --source videos/cars_on_road.mp4   #"cars_on_road.mp4" this is an demo video in repo You can use your own video
 ```
 
 ### With UDP Streaming (two terminals)
 
 ```bash
 # Terminal 1 — Server (CV pipeline + streaming)
-python main.py --source videos/input.mp4
+python main.py --source videos/cars_on_road.mp4
 
 # Terminal 2 — Client (receives and displays stream)
 python -m networking.stream_client
@@ -112,16 +112,16 @@ python -m networking.stream_client
 ### CLI Options
 
 ```bash
-python main.py --config config.yaml --source videos/input.mp4
+python main.py --config config.yaml --source videos/cars_on_road.mp4
 python -m networking.stream_client --host 0.0.0.0 --port 9999
 ```
 
 ### Controls
 
-| Key | Action |
-|---|---|
-| `q` | Quit |
-| `ESC` | Quit |
+| Key        | Action            |
+| ---------- | ----------------- |
+| `q`      | Quit              |
+| `ESC`    | Quit              |
 | `Ctrl+C` | Graceful shutdown |
 
 ---
@@ -183,17 +183,17 @@ Video Source → Detector (YOLOv8n + ByteTrack) → Track Manager → Visualizer
 
 ### Module Responsibilities
 
-| Module | Responsibility |
-|---|---|
-| `config/settings.py` | Loads and validates YAML config via Pydantic (fail-fast) |
-| `detection/detector.py` | YOLOv8 inference + native ByteTrack tracking (`model.track(persist=True)`) |
-| `tracking/tracker.py` | Per-ID trajectory storage using `deque` + automatic stale track cleanup |
-| `visualization/visualizer.py` | All OpenCV drawing — boxes, labels, fading trails, semi-transparent HUD |
-| `networking/packet.py` | Binary packet protocol (24-byte header) + application-level fragmentation |
-| `networking/stream_server.py` | JPEG encode → fragment → UDP send (fire-and-forget) |
-| `networking/stream_client.py` | Receive → reassemble by frame ID → JPEG decode → display with HUD |
-| `utils/fps.py` | Smoothed FPS counter using exponential moving average (α=0.1) |
-| `main.py` | Pipeline orchestrator — wires all modules, contains no business logic |
+| Module                          | Responsibility                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| `config/settings.py`          | Loads and validates YAML config via Pydantic (fail-fast)                     |
+| `detection/detector.py`       | YOLOv8 inference + native ByteTrack tracking (`model.track(persist=True)`) |
+| `tracking/tracker.py`         | Per-ID trajectory storage using`deque` + automatic stale track cleanup     |
+| `visualization/visualizer.py` | All OpenCV drawing — boxes, labels, fading trails, semi-transparent HUD     |
+| `networking/packet.py`        | Binary packet protocol (24-byte header) + application-level fragmentation    |
+| `networking/stream_server.py` | JPEG encode → fragment → UDP send (fire-and-forget)                        |
+| `networking/stream_client.py` | Receive → reassemble by frame ID → JPEG decode → display with HUD         |
+| `utils/fps.py`                | Smoothed FPS counter using exponential moving average (α=0.1)               |
+| `main.py`                     | Pipeline orchestrator — wires all modules, contains no business logic       |
 
 ---
 
@@ -238,17 +238,18 @@ UDP datagrams above the network MTU (~1500 bytes) are fragmented by the OS. If *
 
 ### Packet Loss Handling
 
-| Scenario | Behavior |
-|---|---|
-| Chunk lost | Incomplete frame dropped; last good frame stays on screen |
-| All chunks lost | Client times out, waits for next frame |
-| Out-of-order delivery | Chunks buffered by index, reassembled correctly |
-| Duplicate packets | Same chunk_idx overwrites — idempotent |
-| Client not running | Server sends silently (UDP fire-and-forget) |
+| Scenario              | Behavior                                                  |
+| --------------------- | --------------------------------------------------------- |
+| Chunk lost            | Incomplete frame dropped; last good frame stays on screen |
+| All chunks lost       | Client times out, waits for next frame                    |
+| Out-of-order delivery | Chunks buffered by index, reassembled correctly           |
+| Duplicate packets     | Same chunk_idx overwrites — idempotent                   |
+| Client not running    | Server sends silently (UDP fire-and-forget)               |
 
 ### Client Display
 
 The client window shows the streamed video with its own HUD:
+
 - **FPS** — client-side receive rate
 - **Latency** — network delay in milliseconds
 - **Objects** — tracked object count from server metadata
@@ -257,16 +258,16 @@ The client window shows the streamed video with its own HUD:
 
 ## 🧪 Design Decisions
 
-| Decision | Rationale |
-|---|---|
-| **Native ByteTrack** via `model.track(persist=True)` | Keeps tracking in Ultralytics' optimized C++/CUDA path — faster than Python-side tracker |
-| **Dynamic tracker YAML generation** | Single source of truth in `config.yaml` — user never touches internal Ultralytics configs |
-| **Custom OpenCV drawing** (not `supervision`) | Full control over styling; zero extra dependency; easier to customize |
-| **Pydantic config validation** | Type-safe, fail-fast at startup; sensible defaults for zero-config first run |
-| **Trajectory via `deque(maxlen=N)`** | O(1) append/pop, bounded memory, auto-prunes oldest points |
-| **EMA FPS counter** (α=0.1) | Stable readout without jitter from single slow frames |
-| **Shared `packet.py`** | Server + client use identical protocol code — impossible to have mismatch |
-| **Fire-and-forget UDP sends** | Non-blocking; if client is down, pipeline doesn't stall |
+| Decision                                                     | Rationale                                                                                   |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| **Native ByteTrack** via `model.track(persist=True)` | Keeps tracking in Ultralytics' optimized C++/CUDA path — faster than Python-side tracker   |
+| **Dynamic tracker YAML generation**                    | Single source of truth in`config.yaml` — user never touches internal Ultralytics configs |
+| **Custom OpenCV drawing** (not `supervision`)        | Full control over styling; zero extra dependency; easier to customize                       |
+| **Pydantic config validation**                         | Type-safe, fail-fast at startup; sensible defaults for zero-config first run                |
+| **Trajectory via `deque(maxlen=N)`**                 | O(1) append/pop, bounded memory, auto-prunes oldest points                                  |
+| **EMA FPS counter** (α=0.1)                           | Stable readout without jitter from single slow frames                                       |
+| **Shared `packet.py`**                               | Server + client use identical protocol code — impossible to have mismatch                  |
+| **Fire-and-forget UDP sends**                          | Non-blocking; if client is down, pipeline doesn't stall                                     |
 
 ---
 
@@ -280,6 +281,7 @@ lap>=0.4.0            # Linear assignment (tracking)
 ```
 
 All dependencies are installed via:
+
 ```bash
 pip install -r requirements.txt
 ```
