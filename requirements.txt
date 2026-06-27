@@ -1,0 +1,14 @@
+# Core dependencies
+ultralytics>=8.2.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# Configuration
+pydantic>=2.0.0
+pyyaml>=6.0
+
+# Tracking (included in ultralytics, listed for clarity)
+# ByteTrack is built into ultralytics — no separate install needed
+
+# Utility
+lap>=0.4.0

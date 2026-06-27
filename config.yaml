@@ -1,0 +1,41 @@
+# ──────────────────────────────────────────────────────────────
+# Application Configuration
+# Edit this file to tune detection, tracking, and visualization.
+# ──────────────────────────────────────────────────────────────
+
+# ── Model ─────────────────────────────────────────────────────
+model_path: "yolov8n.pt"            # Ultralytics auto-downloads if missing
+device: "auto"                       # "auto" | "cpu" | "cuda" | "cuda:0"
+
+# ── Detection ────────────────────────────────────────────────
+confidence_threshold: 0.25           # Minimum detection confidence
+iou_threshold: 0.45                  # NMS IoU overlap threshold
+
+# ── Input / Output ───────────────────────────────────────────
+video_source: 0                      # 0 = default webcam, or path like "videos/input.mp4"
+output_dir: "outputs"                # Directory for saved output videos
+
+# ── Tracker (ByteTrack) ─────────────────────────────────────
+tracker:
+  track_high_thresh: 0.25           # High-confidence detection threshold
+  track_low_thresh: 0.1             # Low-confidence detection threshold (second association)
+  new_track_thresh: 0.25            # Minimum confidence to initialise a new track
+  track_buffer: 30                  # Frames to keep a lost track alive (occlusion tolerance)
+  match_thresh: 0.8                 # IoU matching threshold for association
+
+# ── Visualization ────────────────────────────────────────────
+visualization:
+  trajectory_length: 30             # Number of past positions to draw per track
+  show_fps: true                    # Toggle FPS counter overlay
+  show_count: true                  # Toggle active-object count overlay
+  bbox_thickness: 2                 # Bounding box line width
+  font_scale: 0.6                   # Label font size
+  trajectory_thickness: 2           # Trail line width
+
+# ── Streaming (UDP) ──────────────────────────────────────────
+streaming:
+  enabled: true                     # Enable UDP frame streaming
+  host: "127.0.0.1"                 # Target IP (client address)
+  port: 9999                        # Target UDP port
+  jpeg_quality: 80                  # JPEG encoding quality (1-100, lower = faster)
+  chunk_size: 1400                  # Max payload per UDP packet (MTU-safe)
